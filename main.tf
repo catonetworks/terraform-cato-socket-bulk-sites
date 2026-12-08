@@ -409,8 +409,9 @@ module "socket-site" {
   for_each = { for site in local.sites_data :
     site.name => site
   }
-  # source  = "catonetworks/socket/cato"   # restore (with bumped version) before publishing
-  source = "../terraform-cato-socket"
+  source  = "catonetworks/socket/cato"
+  version = "0.0.15"
+  # source = "../terraform-cato-socket"   # local dev override
 
   # Basic site information
   site_name        = each.value.name

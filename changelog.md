@@ -59,3 +59,6 @@
 - Require the Cato provider `>= 2.0.0` (now GA on the Terraform Registry).
 - README: updated the usage example and version-compatibility tables to `2.0.0`.
 - Only emit `mdns_reflector` on non-Routed network ranges (the provider hard-errors on Routed ranges even when `false`) and omit `dhcp_settings` on Routed/Direct ranges (also provider-forbidden); mirrors the LAN-interface handling.
+
+## 0.0.17 (2026-12-07)
+- Reference the `socket-site` child module from the registry (`catonetworks/socket/cato` `0.0.15`). 0.0.16 inadvertently shipped a local `../terraform-cato-socket` path, making the module unusable from the Terraform Registry ("Local module path escapes module package"). No functional change versus 0.0.16.
