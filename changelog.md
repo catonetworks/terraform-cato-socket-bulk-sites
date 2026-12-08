@@ -54,3 +54,8 @@
 - Re-confirmed 0.0.14 `internet_only` support for network ranges in-tree (CSV-derived LAN interface ranges and JSON-derived ranges).
 - README overhaul: JSON schema section now documents `wifi_ssids`; brownfield-import docs now present two options -- native Terraform `import` blocks (Option A, recommended) and `catocli import socket_sites_to_tf` (Option B) -- including a full `migration.tf` example with a per-resource import-ID table covering all 5 resource families (`cato_socket_site`, `cato_wan_interface`, `cato_lan_interface`, `cato_lan_interface_lag_member`, `cato_network_range`, `cato_wifi_ssid`).
 - Bumped required provider version to `= 1.5.0-prerelease.1` and required Terraform core version to `>= 1.5`.
+
+## 0.0.16 (2026-12-07)
+- Require the Cato provider `>= 2.0.0` (now GA on the Terraform Registry).
+- README: updated the usage example and version-compatibility tables to `2.0.0`.
+- Only emit `mdns_reflector` on non-Routed network ranges (the provider hard-errors on Routed ranges even when `false`) and omit `dhcp_settings` on Routed/Direct ranges (also provider-forbidden); mirrors the LAN-interface handling.

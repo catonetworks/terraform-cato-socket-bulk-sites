@@ -41,7 +41,7 @@ terraform {
   required_providers {
     cato = {
       source  = "catonetworks/cato"
-      version = "= 1.5.0-prerelease.2"
+      version = "= 2.0.0"
     }
   }
   required_version = ">= 1.5"
@@ -584,7 +584,7 @@ catocli -h
 
 | Module Version | Terraform | Cato Provider | CatoCLI |
 |----------------|-----------|---------------|----------|
-| 0.0.15+        | >= 1.5    | = 1.5.0-prerelease.2 | >= 3.0.2 |
+| 0.0.16+        | >= 1.5    | 2.0.0 | >= 3.0.2 |
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -592,7 +592,7 @@ catocli -h
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5 |
-| <a name="requirement_cato"></a> [cato](#requirement\_cato) | = 1.5.0-prerelease.2 |
+| <a name="requirement_cato"></a> [cato](#requirement\_cato) | 2.0.0 |
 
 ## Providers
 

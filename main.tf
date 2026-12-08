@@ -611,9 +611,12 @@ module "socket-site" {
         vlan              = nr.vlan != "" && nr.vlan != null ? tonumber(nr.vlan) : null
         translated_subnet = try(trimspace(nr.translated_subnet), "") != "" ? nr.translated_subnet : null
         internet_only     = try(nr.internet_only, null)
-        mdns_reflector    = nr.mdns_reflector
-        # Transform dhcp_settings to only include relay fields when dhcp_type is DHCP_RELAY
-        dhcp_settings = try(nr.dhcp_settings, null) != null ? {
+        # mdns_reflector is forbidden by the provider on Routed ranges (hard error even when
+        # false); try() guards a range that omits the key. Mirrors the LAN-interface path.
+        mdns_reflector = try(nr.range_type, "Direct") != "Routed" ? try(nr.mdns_reflector, false) : null
+        # Transform dhcp_settings to only include relay fields when dhcp_type is DHCP_RELAY.
+        # dhcp_settings is forbidden by the provider on Routed and Direct ranges -- omit it there.
+        dhcp_settings = (try(nr.dhcp_settings, null) != null && !contains(["Routed", "Direct"], try(nr.range_type, "Direct"))) ? {
           dhcp_type              = try(nr.dhcp_settings.dhcp_type, null)
           ip_range               = try(nr.dhcp_settings.ip_range, null)
           relay_group_id         = try(nr.dhcp_settings.dhcp_type, "") == "DHCP_RELAY" ? try(nr.dhcp_settings.relay_group_id, null) : null
