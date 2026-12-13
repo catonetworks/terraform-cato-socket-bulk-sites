@@ -62,3 +62,6 @@
 
 ## 0.0.17 (2026-12-07)
 - Reference the `socket-site` child module from the registry (`catonetworks/socket/cato` `0.0.15`). 0.0.16 inadvertently shipped a local `../terraform-cato-socket` path, making the module unusable from the Terraform Registry ("Local module path escapes module package"). No functional change versus 0.0.16.
+
+## 0.0.18 (2026-12-13)
+- Handle native ranges on VLAN-trunk interfaces. Prefer a LAN interface's own `subnet`/`local_ip` for the native range before promoting `network_ranges[0]` (an id-bearing native interface whose subnet equals the site native range). On a VLAN-trunk virtual interface (`lan.id == null`, not the default LAN), the first child range is promoted to the interface's untagged base subnet, so it is no longer ALSO re-added as a separate network range — the API rejected that with "Local IP can't be identical to the Native Range Local IP".
