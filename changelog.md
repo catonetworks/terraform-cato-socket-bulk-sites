@@ -65,3 +65,6 @@
 
 ## 0.0.18 (2026-12-13)
 - Handle native ranges on VLAN-trunk interfaces. Prefer a LAN interface's own `subnet`/`local_ip` for the native range before promoting `network_ranges[0]` (an id-bearing native interface whose subnet equals the site native range). On a VLAN-trunk virtual interface (`lan.id == null`, not the default LAN), the first child range is promoted to the interface's untagged base subnet, so it is no longer ALSO re-added as a separate network range — the API rejected that with "Local IP can't be identical to the Native Range Local IP".
+
+## 0.0.19 (2026-12-13)
+- Bump the `socket-site` child module reference (`catonetworks/socket/cato`) from `0.0.15` to `0.0.16`, pulling in its fix to omit `vlan` on `Routed` network ranges (the provider rejects `vlan` on Routed ranges).

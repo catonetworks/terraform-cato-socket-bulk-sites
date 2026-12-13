@@ -410,7 +410,7 @@ module "socket-site" {
     site.name => site
   }
   source  = "catonetworks/socket/cato"
-  version = "0.0.15"
+  version = "0.0.16"
   # source = "../terraform-cato-socket"   # local dev override
 
   # Basic site information
