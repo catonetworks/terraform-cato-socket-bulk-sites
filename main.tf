@@ -494,8 +494,12 @@ module "socket-site" {
             for nr in lan.network_ranges : nr.subnet
             if try(nr.native_range, false) == true
             ][0] : (
-            # Fallback to first range if no native range found
-            length(lan.network_ranges) > 0 ? lan.network_ranges[0].subnet : ""
+            # No native-flagged child range. Prefer the interface's OWN subnet
+            # (an id-bearing native interface whose own subnet == the site native
+            # range, e.g. a trunk that also carries the untagged native range).
+            # Only promote the first child range when the interface itself declares
+            # no subnet (a true VLAN-trunk holder with no untagged range).
+            try(lan.subnet, "") != "" ? lan.subnet : (length(lan.network_ranges) > 0 ? lan.network_ranges[0].subnet : "")
           )
         )
       )
@@ -538,14 +542,21 @@ module "socket-site" {
             for nr in lan.network_ranges : nr.local_ip
             if try(nr.native_range, false) == true
             ][0] : (
-            # Fallback to first range if no native range found
-            length(lan.network_ranges) > 0 ? lan.network_ranges[0].local_ip : null
+            # Prefer the interface's own local_ip; else, when the interface subnet
+            # matches the site native range, use the native range's local_ip (an
+            # id-bearing native interface that declares no explicit local_ip); else
+            # promote the first child range's local_ip.
+            try(lan.local_ip, "") != "" ? lan.local_ip : (
+              try(lan.subnet, "") != "" && try(lan.subnet, "") == try(each.value.native_range.subnet, "") ? try(each.value.native_range.local_ip, null) : (
+                length(lan.network_ranges) > 0 ? lan.network_ranges[0].local_ip : null
+              )
+            )
           )
         )
       )
       translated_subnet = null
       network_ranges = [
-        for nr in lan.network_ranges : merge({
+        for idx, nr in lan.network_ranges : merge({
           name              = nr.name
           range_type        = nr.range_type
           subnet            = nr.subnet
@@ -566,7 +577,15 @@ module "socket-site" {
           can(nr.id) ? {
             id        = nr.id
             import_id = nr.id
-        } : {}) if try(nr.native_range, false) == false # Exclude native ranges - they are managed at LAN interface level
+          } : {}) if try(nr.native_range, false) == false && !(
+          # VLAN-trunk interfaces (virtual interface, lan.id == null, not the default
+          # LAN) have no untagged native range, so the first range is promoted to the
+          # interface's untagged base subnet (see the subnet/local_ip derivation above,
+          # which falls back to network_ranges[0]). Don't ALSO re-add that first range
+          # as a network range -- the API rejects it with "Local IP can't be identical
+          # to the Native Range Local IP". The remaining ranges are added normally.
+          idx == 0 && lan.id == null && !try(lan.default_lan, false)
+        )
       ]
     })
     # Include interfaces that exist in the configuration (they may have only native ranges)
